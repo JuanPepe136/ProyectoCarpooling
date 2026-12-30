@@ -1,97 +1,72 @@
 package epn.edu.ec;
-// representa un viaje, administra sus asientos y permite realizar reservas.
 
-public class Ruta {
-    private Vehiculo vehiculo; //Utilizamos la clase vEHICULO
+public abstract class Ruta {
+    private Vehiculo vehiculo;
     private String horaSalida;
     private double tarifa;
     private int asientosDisponibles;
+    private static int creados = 0;
+    public static final double DESCUENTO_ESTUDIANTE = 0.10;
 
-    private static int creados = 0; // Pertenete a la clase en general
-    public static final double DESCUENTO_ESTUDIANTE = 0.10; // Descuento 
-
-    
-    // Constructores
     public Ruta(Vehiculo vehiculo, String horaSalida, double tarifa) {
-        if (tarifa > 0 && vehiculo != null) {
+        if (Double.isFinite(tarifa) && tarifa > 0 && vehiculo != null) {
             this.vehiculo = vehiculo;
-            this.horaSalida = horaSalida;
+            this.horaSalida = (horaSalida != null && !horaSalida.isEmpty()) ? horaSalida : "07:00 AM";
             this.tarifa = tarifa;
             this.asientosDisponibles = vehiculo.getCapacidadMaxima();
-            creados++; //comntador
         } else {
             this.vehiculo = new Vehiculo("SIN-PLACA", "Estándar", 1);
             this.horaSalida = "07:00 AM";
             this.tarifa = 1.00;
             this.asientosDisponibles = 1;
-            creados++; //contador 
         }
+        creados++;
     }
 
-     // Sobrecarga del constructor, sin especificar la tarifa.
     public Ruta(Vehiculo vehiculo, String horaSalida) {
         this(vehiculo, horaSalida, 1.25);
     }
 
-    // Metodo Reservar
+    // Método abstracto: cada subclase define su propia regla de cobro
+    public abstract double calcularSubtotal(int cantidad);
+
     public boolean reservar(int cantidad) {
         if (cantidad > 0 && asientosDisponibles >= cantidad) {
-            this.asientosDisponibles -= cantidad; // Resta los ascientos reservados
+            this.asientosDisponibles -= cantidad;
             return true;
         }
         return false;
     }
-// Metodo Cancelar Reserva tiene que devolver asceintos
-    // Comprueba que no se supere la cantidad de ascientos
+
     public boolean cancelarReserva(int cantidad) {
-        if (cantidad > 0 && (asientosDisponibles + cantidad) <= vehiculo.getCapacidadMaxima()) // Tiene que comprobar que al devolver no supere la cantidad e ascientos
-        {
+        if (cantidad > 0 && cantidad <= vehiculo.getCapacidadMaxima() - asientosDisponibles) {
             this.asientosDisponibles += cantidad;
             return true;
         }
         return false;
     }
 
-    // Metodo Tarifa
-    //Modificacion del precio del viaje
     public boolean setTarifa(double tarifa) {
-        if (tarifa > 0) { // Control tarifas negativas
+        if (Double.isFinite(tarifa) && tarifa > 0) {
             this.tarifa = tarifa;
             return true;
         }
         return false;
     }
-// Metodo Subtotal
-    public double calcularSubtotal(int cantidad) {
-        return tarifa * cantidad;
-    }
-// Mtedo Comprobacion de Ascientos disponibles
+
     public boolean isAvailable() {
-        if (this.asientosDisponibles > 0) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-   // Metodo consultar rutas creadas
-    public static int getNumberOfRoutes() {
-        return creados;
+        return this.asientosDisponibles > 0;
     }
 
-    // Getters
-    public double getTarifa() {
-        return tarifa;
-    }
+    public static int getNumberOfRoutes() { return creados; }
+    public double getTarifa() { return tarifa; }
+    public String getHoraSalida() { return horaSalida; }
+    public int getAsientosDisponibles() { return asientosDisponibles; }
+    public Vehiculo getVehiculo() { return vehiculo; }
 
-    public String getHoraSalida() {
-        return horaSalida;
-    }
-
-    public int getAsientosDisponibles() {
-        return asientosDisponibles;
-    }
-
-    public Vehiculo getVehiculo() {
-        return vehiculo;
+    @Override
+    public String toString() {
+        return "Hora: " + horaSalida + " | Vehículo: " + vehiculo.getPlaca()
+                + " | Tarifa base: $" + tarifa + " | Disponibles: " + asientosDisponibles;
     }
 }
