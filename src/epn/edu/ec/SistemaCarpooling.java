@@ -1,29 +1,23 @@
 package epn.edu.ec;
 
-// Administrador de rutas guardar rutas
-
 public class SistemaCarpooling {
-    private final Ruta[] rutas; //Clase Rutas arreglo de onjetos no se puede cambiar la rferencia
-    private int contadorRutas; // Para saber el numero de rutas que se han agregado
+    private final Ruta[] rutas;
+    private int contadorRutas;
 
-    
-    //Constructor Cunatas rutas puede almacenar 
     public SistemaCarpooling(int capacidadMaxima) {
         if (capacidadMaxima <= 0) {
-            this.rutas = new Ruta[5];//  creal un arreglo de 5 posiciones
+            this.rutas = new Ruta[5];
         } else {
-            this.rutas = new Ruta[capacidadMaxima];// crea el areeglo de capacida max
+            this.rutas = new Ruta[capacidadMaxima];
         }
-        this.contadorRutas = 0;// el sistema no contiene rutas aumenta cada vez que se agrega
+        this.contadorRutas = 0;
     }
 
-    // Agregar Ruta
     public boolean agregarRuta(Ruta nuevaRuta) {
-        if (nuevaRuta == null || contadorRutas >= rutas.length) // comprobacion de que no este lleno el arreglo
-        {
+        if (nuevaRuta == null || contadorRutas >= rutas.length) {
             return false;
         }
-        rutas[contadorRutas] = nuevaRuta;// Guardar el Objeto en la posicion indicada
+        rutas[contadorRutas] = nuevaRuta;
         contadorRutas++;
         return true;
     }
@@ -31,13 +25,21 @@ public class SistemaCarpooling {
     public int getContadorRutas() {
         return contadorRutas;
     }
-    
-    //Metoto obtener ruta especifica del arreglo
 
     public Ruta getRuta(int indice) {
         if (indice < 0 || indice >= contadorRutas) {
             return null;
         }
         return rutas[indice];
+    }
+
+    public void listarRutas() {
+        if (contadorRutas == 0) {
+            System.out.println("No hay rutas registradas.");
+            return;
+        }
+        for (int i = 0; i < contadorRutas; i++) {
+            System.out.println("[" + (i + 1) + "] " + rutas[i]);
+        }
     }
 }
